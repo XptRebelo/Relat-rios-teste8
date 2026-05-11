@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Relatório - Perfil Calandrado / Curvado</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f7;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            padding: 20px 10px;
+        }
+
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            color: #1a3e60;
+        }
+        .header p {
+            color: #2c5a7a;
+            font-size: 0.8rem;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 15px 20px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .card h2 {
+            font-size: 1.2rem;
+            border-left: 4px solid #2c7da0;
+            padding-left: 12px;
+            margin-bottom: 15px;
+            color: #1e4a6b;
+        }
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .form-group label {
+            width: 200px;
+            font-weight: 600;
+            color: #1f5068;
+            font-size: 0.8rem;
+        }
+        .form-group input, .form-group select {
+            flex: 1;
+            min-width: 150px;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        .section-title {
+            font-weight: 700;
+            margin: 15px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px dashed #b9d8e9;
+            color: #1e5a7a;
+            font-size: 1rem;
+        }
+        .cliente-measures-grid {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 12px;
+            margin: 8px 0;
+        }
+        .measure-pair {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+            background: white;
+            padding: 8px;
+            border-radius: 12px;
+        }
+        .pair-title {
+            font-weight: 700;
+            color: #2c7da0;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+        .measure-pair input {
+            padding: 5px 8px;
+            font-size: 0.75rem;
+            border-radius: 10px;
+        }
+        .button-bar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary { background: #1f6390; color: white; }
+        .btn-success { background: #2b7a4b; color: white; }
+        .btn-outline { border: 1px solid #dc3545; background: white; color: #dc3545; }
+
+        .report-preview {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .preview-header {
+            background: #eef3fa;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #cde1ed;
+        }
+        .preview-content {
+            padding: 15px;
+            background: white;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .report-box {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            width: 100%;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #1e2f3c;
+        }
+        .report-title {
+            text-align: center;
+            font-size: 14pt;
+            font-weight: 800;
+            color: #0b3b4f;
+            margin-bottom: 6px;
+        }
+        .report-sub {
+            text-align: center;
+            border-bottom: 1.5px solid #a0c4db;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            font-size: 9pt;
+            color: #2c5c7c;
+        }
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8.5pt;
+            background: #f4f9fe;
+            padding: 6px 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        /* Estilo para o desenho usando HTML/CSS - NUNCA será cortado */
+        .drawing-container {
+            background: #f9fbfd;
+            border: 1px solid #dce5ec;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        .drawing-svg {
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+        }
+        .drawing-caption {
+            font-size: 7pt;
+            color: #5c8aa8;
+            margin-top: 8px;
+            text-align: center;
+        }
+        
+        .measure-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 9pt;
+        }
+        .measure-table th {
+            background: #d9e9f2;
+            padding: 8px 6px;
+            border: 1px solid #bbcbd8;
+            text-align: center;
+            font-weight: 700;
+        }
+        .measure-table td {
+            border: 1px solid #cbdae6;
+            padding: 6px;
+            text-align: center;
+        }
+        .comparison-table {
+            background: #f0f8ff;
+            margin-top: 12px;
+        }
+        .comparison-table th {
+            background: #c8e0f0;
+        }
+        .deviation-positive { color: #2e7d32; font-weight: 600; }
+        .deviation-negative { color: #c62828; font-weight: 600; }
+        .signature {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 8pt;
+            border-top: 1px dashed #a2bbce;
+            padding-top: 12px;
+        }
+        .obs-field {
+            background: #fef7e0;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 8.5pt;
+        }
+        .footer-note {
+            font-size: 7pt;
+            text-align: center;
+            margin-top: 12px;
+            color: #6c8eaa;
+        }
+        h4 {
+            margin: 12px 0 6px 0;
+            font-size: 10.5pt;
+            color: #1f5680;
+        }
+        @media (max-width: 800px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .measure-pair { grid-template-columns: 1fr; gap: 6px; }
+            .form-group label { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>📐 Relatório Técnico de Controlo Dimensional</h1>
+        <p>Calandra / Perfil Curvado | Comparação: Exigido vs Real</p>
+    </div>
+
+    <div class="main-grid">
+        <div class="card">
+            <h2>📋 Parâmetros</h2>
+            <div class="form-group">
+                <label>Calandra:</label>
+                <select id="tipoPerfil">
+                    <option value="MAH80">MAH80</option>
+                    <option value="MAH250">MAH250</option>
+                    <option value="CNH120">CNH120</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>ID do perfil:</label>
+                <input type="text" id="idPerfil" placeholder="Ex: Viga CAL-220">
+            </div>
+            <div class="form-group">
+                <label>Material:</label>
+                <input type="text" id="material" placeholder="ASTM A36 / S235JR">
+            </div>
+
+            <div class="section-title">📏 Medidas Reais Obrigatórias</div>
+            <div class="form-group"><label>📐 Raio de curvatura (mm):</label><input type="number" id="raioReal" step="any" placeholder="0"></div>
+            <div class="form-group"><label>📏 Flecha central (mm):</label><input type="number" id="flechaReal" step="0.1" placeholder="0"></div>
+            <div class="form-group"><label>📏 Corda / Comp. reto (mm):</label><input type="number" id="cordaReal" step="any" placeholder="0"></div>
+            <div class="form-group"><label>🔄 Compr. arco (mm):</label><input type="number" id="arcoReal" step="any" placeholder="0"></div>
+            <div class="form-group"><label>⭕ Ovalização (mm):</label><input type="number" id="ovalReal" step="0.1" placeholder="0"></div>
+
+            <div class="section-title">📊 Medidas do Cliente (Exigido vs Real)</div>
+            <div class="cliente-measures-grid">
+                <div class="measure-pair"><div class="pair-title">Raio</div><input type="number" id="raioCliente" placeholder="Exigido"><input type="number" id="raioRealCliente" placeholder="Real" readonly style="background:#f0f0f0;"></div>
+                <div class="measure-pair"><div class="pair-title">Flecha</div><input type="number" id="flechaCliente" placeholder="Exigido"><input type="number" id="flechaRealCliente" placeholder="Real" readonly></div>
+                <div class="measure-pair"><div class="pair-title">Corda</div><input type="number" id="cordaCliente" placeholder="Exigido"><input type="number" id="cordaRealCliente" placeholder="Real" readonly></div>
+                <div class="measure-pair"><div class="pair-title">Arco</div><input type="number" id="arcoCliente" placeholder="Exigido"><input type="number" id="arcoRealCliente" placeholder="Real" readonly></div>
+                <div class="measure-pair"><div class="pair-title">Ovalização</div><input type="number" id="ovalCliente" placeholder="Exigido"><input type="number" id="ovalRealCliente" placeholder="Real" readonly></div>
+            </div>
+
+            <div class="section-title">📝 Observações</div>
+            <div class="form-group"><label>Inspetor:</label><input type="text" id="inspetor" placeholder="Nome"></div>
+            <div class="form-group"><label>Data:</label><input type="date" id="dataMedicao"></div>
+            <div class="form-group"><label>Observações:</label><input type="text" id="obsFinais" placeholder="Conformidade..."></div>
+
+            <div class="button-bar">
+                <button class="btn btn-primary" id="atualizarBtn">🔄 Atualizar</button>
+                <button class="btn btn-success" id="exportarBtn">📄 Exportar PDF</button>
+                <button class="btn btn-outline" id="limparBtn">🗑️ Limpar</button>
+            </div>
+        </div>
+
+        <div class="report-preview">
+            <div class="preview-header">📑 PRÉ-VISUALIZAÇÃO (conteúdo exportado fielmente)</div>
+            <div class="preview-content" id="reportContainer">
+                <div style="text-align:center; padding:30px; color:#6c8eaa;">Preencha os campos e clique em "Atualizar"</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    function atualizarReaisCliente() {
+        document.getElementById('raioRealCliente').value = document.getElementById('raioReal').value;
+        document.getElementById('flechaRealCliente').value = document.getElementById('flechaReal').value;
+        document.getElementById('cordaRealCliente').value = document.getElementById('cordaReal').value;
+        document.getElementById('arcoRealCliente').value = document.getElementById('arcoReal').value;
+        document.getElementById('ovalRealCliente').value = document.getElementById('ovalReal').value;
+    }
+
+    function escape(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function formatValor(v) { 
+        if (v && v !== 0 && !isNaN(v)) return v.toFixed(2); 
+        return '—'; 
+    }
+
+    function gerarDesenho() {
+        // Desenho SVG SIMPLES e COMPLETO - viewBox generosa para não cortar nada
+        return `
+        <div class="drawing-container">
+            <svg class="drawing-svg" width="450" height="130" viewBox="0 0 450 130" xmlns="http://www.w3.org/2000/svg">
+                <!-- Linha de fundo suave -->
+                <rect x="0" y="0" width="450" height="130" fill="#f9fbfd" rx="8"/>
+                
+                <!-- Título -->
+                <text x="225" y="18" font-size="9" fill="#2c7da0" text-anchor="middle" font-weight="bold">Representação das Medidas do Perfil Curvado</text>
+                
+                <!-- Arco (curvatura) -->
+                <path d="M 60,90 Q 225,20 390,90" fill="none" stroke="#2c7da0" stroke-width="2.5" stroke-dasharray="6,3"/>
+                
+                <!-- Corda (linha reta base) -->
+                <line x1="60" y1="90" x2="390" y2="90" stroke="#c62828" stroke-width="2.5"/>
+                
+                <!-- Raio (linha do centro da corda ao centro do círculo teórico) -->
+                <line x1="225" y1="90" x2="225" y2="35" stroke="#2e7d32" stroke-width="1.8" stroke-dasharray="4,3"/>
+                
+                <!-- Flecha (linha vertical da corda ao arco) -->
+                <line x1="225" y1="90" x2="225" y2="52" stroke="#e67e22" stroke-width="2"/>
+                
+                <!-- Legendas -->
+                <text x="235" y="73" font-size="8" fill="#e67e22" font-weight="bold">Flecha (f)</text>
+                <text x="235" y="105" font-size="8" fill="#c62828" font-weight="bold">Corda (C)</text>
+                <text x="320" y="55" font-size="8" fill="#2e7d32" font-weight="bold">Raio (R)</text>
+                <text x="130" y="32" font-size="8" fill="#2c7da0" font-weight="bold">Compr. do Arco (S)</text>
+                
+                <!-- Pontos de referência -->
+                <circle cx="60" cy="90" r="3" fill="#2c7da0"/>
+                <circle cx="390" cy="90" r="3" fill="#2c7da0"/>
+                <circle cx="225" cy="52" r="3" fill="#e67e22"/>
+                <circle cx="225" cy="90" r="3" fill="#2e7d32"/>
+                <circle cx="225" cy="35" r="2" fill="#2e7d32" opacity="0.6"/>
+                
+                <!-- Setas indicativas -->
+                <polygon points="212,52 225,47 238,52" fill="none" stroke="#e67e22" stroke-width="1"/>
+                <polygon points="212,90 225,95 238,90" fill="none" stroke="#c62828" stroke-width="1"/>
+                
+                <!-- Linha auxiliar do raio -->
+                <line x1="225" y1="90" x2="315" y2="60" stroke="#2e7d32" stroke-width="1" stroke-dasharray="2,2" opacity="0.4"/>
+            </svg>
+            <div class="drawing-caption">Relação entre Raio (R), Corda (C), Flecha (f) e Comprimento do Arco (S)</div>
+        </div>`;
+    }
+
+    function gerarHTMLRelatorio() {
+        const tipo = document.getElementById('tipoPerfil').value;
+        const idPerfil = document.getElementById('idPerfil').value || "Não especificado";
+        const material = document.getElementById('material').value || "N/D";
+        
+        const rReal = parseFloat(document.getElementById('raioReal').value) || 0;
+        const fReal = parseFloat(document.getElementById('flechaReal').value) || 0;
+        const cReal = parseFloat(document.getElementById('cordaReal').value) || 0;
+        const aReal = parseFloat(document.getElementById('arcoReal').value) || 0;
+        const oReal = parseFloat(document.getElementById('ovalReal').value) || 0;
+        
+        const rCli = parseFloat(document.getElementById('raioCliente').value) || 0;
+        const fCli = parseFloat(document.getElementById('flechaCliente').value) || 0;
+        const cCli = parseFloat(document.getElementById('cordaCliente').value) || 0;
+        const aCli = parseFloat(document.getElementById('arcoCliente').value) || 0;
+        const oCli = parseFloat(document.getElementById('ovalCliente').value) || 0;
+        
+        const rRealCli = parseFloat(document.getElementById('raioRealCliente').value) || 0;
+        const fRealCli = parseFloat(document.getElementById('flechaRealCliente').value) || 0;
+        const cRealCli = parseFloat(document.getElementById('cordaRealCliente').value) || 0;
+        const aRealCli = parseFloat(document.getElementById('arcoRealCliente').value) || 0;
+        const oRealCli = parseFloat(document.getElementById('ovalRealCliente').value) || 0;
+        
+        const inspetor = document.getElementById('inspetor').value || "---";
+        let data = document.getElementById('dataMedicao').value || "";
+        if (data && data.match(/\d{4}-\d{2}-\d{2}/)) {
+            let p = data.split('-');
+            data = `${p[2]}/${p[1]}/${p[0]}`;
+        } else data = "___/___/____";
+        const obs = document.getElementById('obsFinais').value || "---";
+        
+        function calcDesvio(sup, real) { 
+            if (sup === 0 || isNaN(sup)) return null; 
+            return ((real - sup) / sup) * 100; 
+        }
+        function fmtDesvio(d) {
+            if (d === null) return '—';
+            let sinal = d > 0 ? '+' : '';
+            let absD = Math.abs(d);
+            let cls = '';
+            if (absD <= 3) cls = 'deviation-positive';
+            else if (absD > 8) cls = 'deviation-negative';
+            return `<span class="${cls}">${sinal}${d.toFixed(2)}%</span>`;
+        }
+        
+        // Tabela de medidas obrigatórias
+        let tabelaReal = `<table class="measure-table"><thead><tr><th>Parâmetro</th><th>Valor Real</th><th>Unidade</th><th>Significado</th></td></thead><tbody>`;
+        tabelaReal += `<tr><td><strong>📐 Raio de curvatura</strong></td><td>${formatValor(rReal)}</td><td>mm</td><td>Distância do centro ao arco</td></tr>`;
+        tabelaReal += `<tr><td><strong>📏 Flecha central</strong></td><td>${formatValor(fReal)}</td><td>mm</td><td>Distância máxima da corda ao arco</td></tr>`;
+        tabelaReal += `<tr><td><strong>📏 Corda (comp. reto)</strong></td><td>${formatValor(cReal)}</td><td>mm</td><td>Distância linear entre extremos</td></tr>`;
+        tabelaReal += `<tr><td><strong>🔄 Comprimento arco</strong></td><td>${formatValor(aReal)}</td><td>mm</td><td>Comprimento ao longo da curva</td></tr>`;
+        tabelaReal += `<tr><td><strong>⭕ Ovalização</strong></td><td>${formatValor(oReal)}</td><td>mm</td><td>Desvio da circularidade</td></tr>`;
+        tabelaReal += `</tbody></table>`;
+        
+        // Tabela de comparação
+        let temCli = (rCli !== 0 || fCli !== 0 || cCli !== 0 || aCli !== 0 || oCli !== 0);
+        let tabelaCli = '';
+        if (temCli) {
+            let rows = '';
+            let items = [
+                {nome:"📐 Raio", sup:rCli, real:rRealCli, uni:"mm"},
+                {nome:"📏 Flecha", sup:fCli, real:fRealCli, uni:"mm"},
+                {nome:"📏 Corda", sup:cCli, real:cRealCli, uni:"mm"},
+                {nome:"🔄 Arco", sup:aCli, real:aRealCli, uni:"mm"},
+                {nome:"⭕ Ovalização", sup:oCli, real:oRealCli, uni:"mm"}
+            ];
+            items.forEach(it => {
+                if (it.sup !== 0 || it.real !== 0) {
+                    let d = calcDesvio(it.sup, it.real);
+                    let supStr = it.sup !== 0 ? it.sup.toFixed(2) + ' ' + it.uni : '—';
+                    let realStr = it.real !== 0 ? it.real.toFixed(2) + ' ' + it.uni : '—';
+                    rows += `<tr><td><strong>${it.nome}</strong></td><td>${supStr}</td><td>${realStr}</td><td>${fmtDesvio(d)}</td></tr>`;
+                }
+            });
+            if (rows) {
+                tabelaCli = `<h4>📊 Comparação: Exigido vs Real</h4>
+                <table class="measure-table comparison-table"><thead><tr><th>Parâmetro</th><th>Exigido Cliente</th><th>Valor Real</th><th>Desvio</th></tr></thead><tbody>${rows}</tbody></table>`;
+            }
+        }
+        
+        return `
+        <div class="report-box">
+            <div class="report-title">RELATÓRIO TÉCNICO DE CONTROLO DIMENSIONAL</div>
+            <div class="report-sub">Calandra ${escape(tipo)} • Perfil Calandrado/Curvado</div>
+            
+            <div class="info-line">
+                <span><strong>ID:</strong> ${escape(idPerfil)}</span>
+                <span><strong>Material:</strong> ${escape(material)}</span>
+                <span><strong>Calandra:</strong> ${escape(tipo)}</span>
+            </div>
+            
+            ${gerarDesenho()}
+            
+            <h4>📏 Medidas Reais Obrigatórias</h4>
+            ${tabelaReal}
+            
+            ${tabelaCli}
+            
+            <div class="obs-field"><strong>📌 Observações:</strong> ${escape(obs)}</div>
+            
+            <div class="signature">
+                <div><strong>Inspetor:</strong> ${escape(inspetor)}</div>
+                <div><strong>Data da medição:</strong> ${data}</div>
+            </div>
+            
+            <div class="footer-note">Documento de controlo dimensional - Valores reais obtidos em campo conforme especificações técnicas</div>
+        </div>`;
+    }
+    
+    function atualizarPreview() {
+        atualizarReaisCliente();
+        document.getElementById('reportContainer').innerHTML = gerarHTMLRelatorio();
+    }
+    
+    async function exportarPDF() {
+        atualizarReaisCliente();
+        const elemento = document.getElementById('reportContainer');
+        if (!elemento || elemento.innerHTML.includes("Preencha os campos")) {
+            alert("Por favor, insira alguns dados antes de exportar o PDF.");
+            return;
+        }
+        const btn = document.getElementById('exportarBtn');
+        const original = btn.innerHTML;
+        btn.innerHTML = '⏳ Gerando PDF...';
+        btn.disabled = true;
+        try {
+            const opt = {
+                margin: [0.4, 0.4, 0.4, 0.4],
+                filename: `relatorio_dim_${document.getElementById('idPerfil').value || 'controle'}_${Date.now()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true, logging: false, useCORS: false },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            await html2pdf().set(opt).from(elemento).save();
+        } catch(e) { 
+            console.error(e);
+            alert("Erro ao gerar PDF: " + (e.message || "Tente novamente")); 
+        } finally { 
+            btn.innerHTML = original; 
+            btn.disabled = false; 
+        }
+    }
+    
+    function limparTudo() {
+        document.querySelectorAll('.card input').forEach(inp => { 
+            if(inp.type !== 'button' && inp.type !== 'submit') inp.value = ''; 
+        });
+        document.getElementById('tipoPerfil').value = 'MAH80';
+        atualizarPreview();
+    }
+    
+    document.getElementById('atualizarBtn').addEventListener('click', atualizarPreview);
+    document.getElementById('exportarBtn').addEventListener('click', exportarPDF);
+    document.getElementById('limparBtn').addEventListener('click', limparTudo);
+    
+    const campos = ['raioReal','flechaReal','cordaReal','arcoReal','ovalReal','raioCliente','flechaCliente','cordaCliente','arcoCliente','ovalCliente','tipoPerfil','idPerfil','material','inspetor','dataMedicao','obsFinais'];
+    campos.forEach(id => {
+        let el = document.getElementById(id);
+        if(el) el.addEventListener('input', atualizarPreview);
+    });
+    
+    atualizarPreview();
+})();
+</script>
+</body>
+</html>
